@@ -15,6 +15,19 @@ button[aria-pressed=true]{background:var(--blue);color:var(--on)}nav{margin:10px
 section{background:var(--card);border:2px solid var(--line);padding:12px}table{width:100%;border-collapse:collapse;margin-top:10px}td{border:1px solid var(--line);padding:6px}
 svg{width:100%;background:#fff;color:#000;border:1px solid var(--line);margin-top:10px}img{max-width:100%}
 @media print{:root{--bg:#fff;--card:#fff;--ink:#000}header,nav,.row,.png,#out,#warn{display:none}section{border:0}}
+
+/* visual refresh */
+body{background-image:linear-gradient(color-mix(in srgb,var(--line) 25%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 25%,transparent) 1px,transparent 1px);background-size:24px 24px}
+header{background:var(--blue);color:var(--on);padding:14px;border:3px double var(--on);border-radius:10px}
+h1{font-size:1.55rem;letter-spacing:.01em}header button{background:transparent;color:var(--on);border-color:var(--on);border-radius:20px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}nav button{min-height:56px;border-radius:10px;font-weight:600;line-height:1.25}
+section{border-width:1px;border-radius:12px;padding:16px}button,select,input:not([type=checkbox]){min-height:44px;border-radius:8px}
+input[type=checkbox]{width:20px;height:20px;vertical-align:middle}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.png{background:var(--blue);color:var(--on);width:100%;margin-top:12px;font-weight:600}
+#fo b{display:block;background:var(--blue);color:var(--on);padding:10px;border-radius:8px;text-align:center;font-size:1.1rem}
+td{border-width:0 0 1px;padding:10px 4px;font-variant-numeric:tabular-nums}td:first-child{font-weight:600}td+td{text-align:right}
+svg{border-radius:6px}
+@media print{body{background:#fff}section{padding:0}}
 </style></head><body><main>
 <header><h1>MechAI Studio</h1><button id="lang">தமிழ்</button></header>
 <nav><button data-t="fit" data-en="Limits and fits" data-ta="வரம்பும் பொருத்தமும்"></button><button data-t="gdt" data-en="GD&amp;T frame" data-ta="GD&amp;T கட்டம்"></button><button data-t="sk" data-en="2D sketch" data-ta="2D வரைபடம்"></button></nav>
