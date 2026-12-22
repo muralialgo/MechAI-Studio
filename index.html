@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MechAI Studio</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#14538c">
 <meta name="claude:search" content="Mechanical drawing helper with an ISO 286 limits and fits calculator, a GD&T feature control frame builder and a simple 2D sketch pad. Blue and white, English and Tamil.">
 <style>
 :root{--bg:#eef3f8;--card:#fff;--ink:#10263d;--line:#9db4cc;--blue:#14538c;--on:#fff;color-scheme:light}
@@ -70,4 +71,5 @@ function lang(){$$('[data-en]').forEach(e=>e.textContent=e.dataset[L]);$('#lang'
 $('#lang').onclick=()=>{L=L=='en'?'ta':'en';lang()};
 $('#fit').oninput=fit;$('#gdt').oninput=frame;
 lang();sketch();tab('fit');press('[data-m]','m',mode);
+if('serviceWorker'in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js');
 </script></body></html>
