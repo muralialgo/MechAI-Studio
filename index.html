@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MechAI Studio</title>
+<meta name="claude:search" content="Mechanical drawing helper with an ISO 286 limits and fits calculator, a GD&T feature control frame builder and a simple 2D sketch pad. Blue and white, English and Tamil.">
+<style>
+:root{--bg:#eef3f8;--card:#fff;--ink:#10263d;--line:#9db4cc;--blue:#14538c;--on:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1d30;--card:#132a43;--ink:#e8f1fa;--line:#4a6788;--blue:#7fc0f5;--on:#0c1d30;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1d30;--card:#132a43;--ink:#e8f1fa;--line:#4a6788;--blue:#7fc0f5;--on:#0c1d30;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:12px}header,nav,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+h1{font-size:1.3rem;margin:4px auto 4px 0}button,select,input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
+button[aria-pressed=true]{background:var(--blue);color:var(--on)}nav{margin:10px 0}input[type=number]{width:7em}
+section{background:var(--card);border:2px solid var(--line);padding:12px}table{width:100%;border-collapse:collapse;margin-top:10px}td{border:1px solid var(--line);padding:6px}
+svg{width:100%;background:#fff;color:#000;border:1px solid var(--line);margin-top:10px}img{max-width:100%}
+</style></head><body><main>
+<header><h1>MechAI Studio</h1><button id="lang">தமிழ்</button></header>
+<nav><button data-t="fit" data-en="Limits and fits" data-ta="வரம்பும் பொருத்தமும்"></button><button data-t="gdt" data-en="GD&amp;T frame" data-ta="GD&amp;T கட்டம்"></button><button data-t="sk" data-en="2D sketch" data-ta="2D வரைபடம்"></button></nav>
+<section id="fit"><div class="row"><label><span data-en="Size (mm)" data-ta="அளவு (mm)"></span> <input id="size" type="number" value="25" step="any"></label><select id="ft" aria-label="Fit"></select></div><div id="fo" aria-live="polite"></div></section>
+<section id="gdt" hidden><div class="row"><select id="sym" aria-label="Characteristic"></select><label><input id="dia" type="checkbox"> Ø</label><input id="tol" type="number" value="0.05" step="0.01" aria-label="Tolerance"><label><input id="mmc" type="checkbox"> Ⓜ</label><input id="dat" placeholder="A B C" size="7" aria-label="Datums"></div><p id="warn" role="status"></p><svg id="fr" viewBox="0 0 360 60"></svg><button class="png" data-s="fr" data-en="Make PNG" data-ta="PNG உருவாக்கு"></button></section>
+<section id="sk" hidden><div class="row"><button data-m="line" data-en="Line" data-ta="கோடு"></button><button data-m="circle" data-en="Circle" data-ta="வட்டம்"></button><button id="undo" data-en="Undo" data-ta="நீக்கு"></button></div><p data-en="Drag to draw. Snaps to 5 mm." data-ta="இழுத்து வரையவும். 5 mm-க்கு பொருந்தும்."></p><svg id="pad" viewBox="0 0 200 200" style="touch-action:none"></svg><button class="png" data-s="pad" data-en="Make PNG" data-ta="PNG உருவாக்கு"></button></section>
+<div id="out"></div></main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+let L='en',mode='line',shapes=[],start=null;
+const up=[3,6,10,18,30,50,80,120,180,250,315,400,500];
+const IT={6:[6,8,9,11,13,16,19,22,25,29,32,36,40],7:[10,12,15,18,21,25,30,35,40,46,52,57,63],8:[14,18,22,27,33,39,46,54,63,72,81,89,97]};
+const DEV={f:[-6,-10,-13,-16,-20,-25,-30,-36,-43,-50,-56,-62,-68],g:[-2,-4,-5,-6,-7,-9,-10,-12,-14,-15,-17,-18,-20],h:Array(13).fill(0),k:[0,1,1,1,2,2,2,3,3,4,4,4,5],n:[4,8,10,12,15,17,20,23,27,31,34,37,40],p:[6,12,15,18,22,26,32,37,43,50,56,62,68]};
+['H7/g6','H7/h6','H8/f7','H7/f7','H7/k6','H7/n6','H7/p6'].forEach(f=>$('#ft').add(new Option(f)));
+function fit(){const d=+$('#size').value,i=up.findIndex(u=>d<=u),o=$('#fo');
+if(!(d>0)||i<0){o.textContent=L=='en'?'Enter a size above 0, up to 500 mm.':'0-க்கு மேல் 500 mm வரை அளவு கொடுக்கவும்.';return}
+const[,hg,l,g]=$('#ft').value.match(/H(\d)\/(\w)(\d)/),ES=IT[hg][i],v=DEV[l][i],w=IT[g][i];
+const[ei,es]='fgh'.includes(l)?[v-w,v]:[v,v+w];const max=ES-ei,min=-es;
+const type=min>=0?['Clearance fit','தளர்வுப் பொருத்தம்']:max<=0?['Interference fit','இறுக்கப் பொருத்தம்']:['Transition fit','இடைநிலைப் பொருத்தம்'];
+const lim=(a,b)=>(d+b/1000).toFixed(3)+' – '+(d+a/1000).toFixed(3)+' mm';const s=x=>(x>0?'+':'')+x+' µm';
+const R=[[['Hole','துளை'],s(ES)+' / 0<br>'+lim(ES,0)],[['Shaft','தண்டு'],s(es)+' / '+s(ei)+'<br>'+lim(es,ei)],[['Max clearance','அதிக இடைவெளி'],s(max)],[['Min clearance','குறைந்த இடைவெளி'],s(min)]];
+const j=L=='en'?0:1;o.innerHTML='<p><b>'+type[j]+'</b></p><table>'+R.map(r=>'<tr><td>'+r[0][j]+'<td>'+r[1]).join('')+'</table><p>'+(j?'எதிர்மறை இடைவெளி = interference. ISO 286-உடன் சரிபார்க்கவும்.':'Negative clearance means interference. Verify against ISO 286.')+'</p>'}
+const SY=[['⏤','Straightness',0],['⏥','Flatness',0],['○','Circularity',0],['⌭','Cylindricity',0],['⊥','Perpendicularity',1],['∥','Parallelism',1],['∠','Angularity',1],['⌖','Position',1],['◎','Concentricity',1],['↗','Circular runout',1],['⌓','Surface profile',2]];
+SY.forEach((s,i)=>$('#sym').add(new Option(s[0]+' '+s[1],i)));$('#sym').value=7;$('#dat').value='A B';
+function frame(){const[c,,need]=SY[$('#sym').value],D=$('#dat').value.toUpperCase().match(/[A-Z]/g)||[],t=+$('#tol').value;
+const use=need?D.slice(0,3):[];let w=[];if(!(t>0))w.push(L=='en'?'Tolerance must be above 0.':'Tolerance 0-க்கு மேல் இருக்க வேண்டும்.');
+if(need==1&&!D.length)w.push(L=='en'?'This control needs a datum.':'இதற்கு datum தேவை.');if(!need&&D.length)w.push(L=='en'?'Form controls take no datum, so it is left out.':'Form tolerance-க்கு datum கிடையாது; அது சேர்க்கப்படவில்லை.');
+$('#warn').textContent=w.join(' ');const cells=[c,($('#dia').checked?'Ø':'')+$('#tol').value+($('#mmc').checked?' Ⓜ':''),...use];let x=5;
+$('#fr').innerHTML=cells.map((v,i)=>{const n=i==1?110:45,r=`<rect x="${x}" y="10" width="${n}" height="40" fill="none" stroke="black" stroke-width="2"/><text x="${x+n/2}" y="37" font-size="20" text-anchor="middle">${v}</text>`;x+=n;return r}).join('')}
+function sketch(temp){let h='';for(let i=0;i<=200;i+=10)h+=`<path d="M${i} 0V200M0 ${i}H200" stroke="#dde6ee" stroke-width=".4"/>`;
+for(const s of temp?[...shapes,temp]:shapes){const[m,a,b,c,d]=s,r=Math.hypot(c-a,d-b);
+h+=m=='line'?`<path d="M${a} ${b}L${c} ${d}" stroke="#000"/><text x="${(a+c)/2+2}" y="${(b+d)/2-2}" font-size="6">${r.toFixed(1)}</text>`:`<circle cx="${a}" cy="${b}" r="${r}" fill="none" stroke="#000"/><text x="${a}" y="${b-2}" font-size="6" text-anchor="middle">Ø${(2*r).toFixed(1)}</text>`}$('#pad').innerHTML=h}
+const P=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('#pad').getScreenCTM().inverse());return[Math.round(p.x/5)*5,Math.round(p.y/5)*5]};
+$('#pad').onpointerdown=e=>{start=P(e);$('#pad').setPointerCapture(e.pointerId)};
+$('#pad').onpointermove=e=>{if(start)sketch([mode,...start,...P(e)])};
+$('#pad').onpointerup=e=>{if(!start)return;const q=P(e);if(q+''!=start+'')shapes.push([mode,...start,...q]);start=null;sketch()};
+$('#pad').onpointercancel=()=>{start=null;sketch()};
+$('#undo').onclick=()=>{shapes.pop();sketch()};
+function press(a,k,v){$$(a).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]==v))}
+$$('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;press('[data-m]','m',mode)});
+function tab(t){$$('section').forEach(s=>s.hidden=s.id!=t);press('[data-t]','t',t);$('#out').innerHTML=''}
+$$('[data-t]').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$$('.png').forEach(b=>b.onclick=()=>{const s=$('#'+b.dataset.s),v=s.viewBox.baseVal,k=1200/v.width,c=document.createElement('canvas'),g=c.getContext('2d'),im=new Image;c.width=1200;c.height=v.height*k;
+im.onload=()=>{g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);$('#out').innerHTML='<p>'+(L=='en'?'Long-press the image to save it.':'படத்தை அழுத்திப் பிடித்து சேமிக்கவும்.')+'</p><img alt="PNG" src="'+c.toDataURL()+'">'};
+im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${v.width} ${v.height}" width="1200" height="${v.height*k}">${s.innerHTML}</svg>`)});
+function lang(){$$('[data-en]').forEach(e=>e.textContent=e.dataset[L]);$('#lang').textContent=L=='en'?'தமிழ்':'English';fit();frame()}
+$('#lang').onclick=()=>{L=L=='en'?'ta':'en';lang()};
+$('#fit').oninput=fit;$('#gdt').oninput=frame;
+lang();sketch();tab('fit');press('[data-m]','m',mode);
+</script></body></html>
