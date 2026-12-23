@@ -33,7 +33,7 @@ svg{border-radius:6px}
 <nav><button data-t="fit" data-en="Limits and fits" data-ta="வரம்பும் பொருத்தமும்"></button><button data-t="gdt" data-en="GD&amp;T frame" data-ta="GD&amp;T கட்டம்"></button><button data-t="sk" data-en="2D sketch" data-ta="2D வரைபடம்"></button></nav>
 <section id="fit"><div class="row"><label><span data-en="Size (mm)" data-ta="அளவு (mm)"></span> <input id="size" type="number" value="25" step="any"></label><select id="ft" aria-label="Fit"></select></div><div id="fo" aria-live="polite"></div></section>
 <section id="gdt" hidden><div class="row"><select id="sym" aria-label="Characteristic"></select><label><input id="dia" type="checkbox"> Ø</label><input id="tol" type="number" value="0.05" step="0.01" aria-label="Tolerance"><label><input id="mmc" type="checkbox"> Ⓜ</label><input id="dat" placeholder="A B C" size="7" aria-label="Datums"></div><p id="warn" role="status"></p><div class="row"><button id="save" data-en="Save frame" data-ta="கட்டத்தைச் சேமி"></button><select id="saved" aria-label="Saved frames"></select><button id="del" data-en="Delete" data-ta="அழி"></button></div><svg id="fr" viewBox="0 0 360 60"></svg><button class="png" data-s="fr" data-en="Make PNG" data-ta="PNG உருவாக்கு"></button></section>
-<section id="sk" hidden><div class="row"><button data-m="line" data-en="Line" data-ta="கோடு"></button><button data-m="circle" data-en="Circle" data-ta="வட்டம்"></button><button data-m="arc" data-en="Arc" data-ta="வில்"></button><button id="undo" data-en="Undo" data-ta="நீக்கு"></button></div><p data-en="Line and circle: drag. Arc: tap start, end, then a point on the curve." data-ta="கோடு, வட்டம்: இழுக்கவும். வில்: தொடக்கம், முடிவு, வளைவின் ஒரு புள்ளி என தட்டவும்."></p><svg id="pad" viewBox="0 0 200 200" style="touch-action:none"></svg><button class="png" data-s="pad" data-en="Make PNG" data-ta="PNG உருவாக்கு"></button></section>
+<section id="sk" hidden><div class="row"><button data-m="line" data-en="Line" data-ta="கோடு"></button><button data-m="circle" data-en="Circle" data-ta="வட்டம்"></button><button data-m="arc" data-en="Arc" data-ta="வில்"></button><button id="undo" data-en="Undo" data-ta="நீக்கு"></button></div><p data-en="Line and circle: drag. Arc: tap start, end, then a point on the curve." data-ta="கோடு, வட்டம்: இழுக்கவும். வில்: தொடக்கம், முடிவு, வளைவின் ஒரு புள்ளி என தட்டவும்."></p><button id="dxf" class="png" data-en="Save DXF" data-ta="DXF சேமி"></button><svg id="pad" viewBox="0 0 200 200" style="touch-action:none"></svg><button class="png" data-s="pad" data-en="Make PNG" data-ta="PNG உருவாக்கு"></button></section>
 <div id="out"></div></main>
 <script>
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
@@ -95,6 +95,19 @@ $('#save').onclick=()=>{saved.push(get());const ok=store('mechai-frames',saved);
 $('#saved').onchange=()=>{const a=saved[$('#saved').value];if(a){put(a);frame();store('mechai-now',a)}};
 $('#del').onclick=()=>{const v=$('#saved').value;if(v==='')return;saved.splice(+v,1);const ok=store('mechai-frames',saved);list();if(!ok)failed()};
 shapes=load('mechai-shapes');const now=load('mechai-now');if(now.length==5)put(now);
+function dxf(list){const o=['0','SECTION','2','ENTITIES'],add=(...a)=>o.push(...a.map(String)),n=v=>+v.toFixed(4),Y=y=>200-y;
+for(const[m,a,b,c,d,e,f]of list){
+if(m=='line')add(0,'LINE',8,0,10,a,20,Y(b),11,c,21,Y(d));
+else if(m=='circle')add(0,'CIRCLE',8,0,10,a,20,Y(b),40,n(Math.hypot(c-a,d-b)));
+else{const D=2*(a*(d-f)+c*(f-b)+e*(b-d));if(!D)continue;const A=a*a+b*b,B=c*c+d*d,C=e*e+f*f,x=(A*(d-f)+B*(f-b)+C*(b-d))/D,y=(A*(e-c)+B*(a-e)+C*(c-a))/D;
+const g=(p,q)=>(Math.atan2(y-q,p-x)*180/Math.PI+360)%360,s1=g(a,b),s2=g(c,d),rel=v=>(v-s1+360)%360,ccw=rel(g(e,f))<rel(s2);
+add(0,'ARC',8,0,10,n(x),20,n(Y(y)),40,n(Math.hypot(a-x,b-y)),50,n(ccw?s1:s2),51,n(ccw?s2:s1))}}
+add(0,'ENDSEC',0,'EOF');return o.join('\n')+'\n'}
+$('#dxf').onclick=()=>{const say=(en,ta)=>$('#out').textContent=L=='en'?en:ta;
+if(!shapes.length)return say('Draw something first.','முதலில் வரையவும்.');
+if(!(location.protocol=='file:'||location.hostname.endsWith('github.io')))return say('Use the installed app to save DXF.','DXF சேமிக்க install செய்த app-ஐப் பயன்படுத்தவும்.');
+const u=URL.createObjectURL(new Blob([dxf(shapes)],{type:'application/dxf'})),l=document.createElement('a');l.href=u;l.download='mechai-sketch.dxf';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
+say('DXF saved to Downloads (units: mm, without dimension text).','DXF Downloads-ல் சேமிக்கப்பட்டது (mm; அளவு எழுத்துகள் இல்லை).')};
 lang();sketch();tab('fit');press('[data-m]','m',mode);
 if('serviceWorker'in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js');
 </script></body></html>
