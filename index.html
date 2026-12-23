@@ -32,7 +32,7 @@ svg{border-radius:6px}
 <header><h1>MechAI Studio</h1><button id="lang">தமிழ்</button></header>
 <nav><button data-t="fit" data-en="Limits and fits" data-ta="வரம்பும் பொருத்தமும்"></button><button data-t="gdt" data-en="GD&amp;T frame" data-ta="GD&amp;T கட்டம்"></button><button data-t="sk" data-en="2D sketch" data-ta="2D வரைபடம்"></button></nav>
 <section id="fit"><div class="row"><label><span data-en="Size (mm)" data-ta="அளவு (mm)"></span> <input id="size" type="number" value="25" step="any"></label><select id="ft" aria-label="Fit"></select></div><div id="fo" aria-live="polite"></div></section>
-<section id="gdt" hidden><div class="row"><select id="sym" aria-label="Characteristic"></select><label><input id="dia" type="checkbox"> Ø</label><input id="tol" type="number" value="0.05" step="0.01" aria-label="Tolerance"><label><input id="mmc" type="checkbox"> Ⓜ</label><input id="dat" placeholder="A B C" size="7" aria-label="Datums"></div><p id="warn" role="status"></p><div class="row"><button id="save" data-en="Save frame" data-ta="கட்டத்தைச் சேமி"></button><select id="saved" aria-label="Saved frames"></select><button id="del" data-en="Delete" data-ta="அழி"></button></div><svg id="fr" viewBox="0 0 360 60"></svg><button class="png" data-s="fr" data-en="Make PNG" data-ta="PNG உருவாக்கு"></button></section>
+<section id="gdt" hidden><div class="row"><select id="sym" aria-label="Characteristic"></select><label><input id="dia" type="checkbox"> Ø</label><input id="tol" type="number" value="0.05" step="0.01" aria-label="Tolerance"><select id="mmc" aria-label="Material condition"><option value="">RFS</option><option value="Ⓜ">Ⓜ MMC</option><option value="Ⓛ">Ⓛ LMC</option></select><select id="mod" aria-label="Modifier"><option value="">—</option><option value="Ⓟ">Ⓟ Projected</option><option value="Ⓕ">Ⓕ Free state</option><option value="Ⓣ">Ⓣ Tangent plane</option></select><input id="dat" placeholder="A B C" size="7" aria-label="Datums"></div><p id="warn" role="status"></p><div class="row"><button id="save" data-en="Save frame" data-ta="கட்டத்தைச் சேமி"></button><select id="saved" aria-label="Saved frames"></select><button id="del" data-en="Delete" data-ta="அழி"></button></div><svg id="fr" viewBox="0 0 360 60"></svg><button class="png" data-s="fr" data-en="Make PNG" data-ta="PNG உருவாக்கு"></button></section>
 <section id="sk" hidden><div class="row"><button data-m="line" data-en="Line" data-ta="கோடு"></button><button data-m="circle" data-en="Circle" data-ta="வட்டம்"></button><button data-m="arc" data-en="Arc" data-ta="வில்"></button><button id="undo" data-en="Undo" data-ta="நீக்கு"></button></div><p data-en="Line and circle: drag. Arc: tap start, end, then a point on the curve." data-ta="கோடு, வட்டம்: இழுக்கவும். வில்: தொடக்கம், முடிவு, வளைவின் ஒரு புள்ளி என தட்டவும்."></p><button id="dxf" class="png" data-en="Save DXF" data-ta="DXF சேமி"></button><svg id="pad" viewBox="0 0 200 200" style="touch-action:none"></svg><button class="png" data-s="pad" data-en="Make PNG" data-ta="PNG உருவாக்கு"></button></section>
 <div id="out"></div></main>
 <script>
@@ -50,13 +50,16 @@ const type=min>=0?['Clearance fit','தளர்வுப் பொருத்�
 const lim=(a,b)=>(d+b/1000).toFixed(3)+' – '+(d+a/1000).toFixed(3)+' mm';const s=x=>(x>0?'+':'')+x+' µm';
 const R=[[['Hole','துளை'],s(ES)+' / 0<br>'+lim(ES,0)],[['Shaft','தண்டு'],s(es)+' / '+s(ei)+'<br>'+lim(es,ei)],[['Max clearance','அதிக இடைவெளி'],s(max)],[['Min clearance','குறைந்த இடைவெளி'],s(min)]];
 const j=L=='en'?0:1;o.innerHTML='<p><b>'+type[j]+'</b></p><table>'+R.map(r=>'<tr><td>'+r[0][j]+'<td>'+r[1]).join('')+'</table><p>'+(j?'எதிர்மறை இடைவெளி = interference. ISO 286-உடன் சரிபார்க்கவும்.':'Negative clearance means interference. Verify against ISO 286.')+'</p>'}
-const SY=[['⏤','Straightness',0],['⏥','Flatness',0],['○','Circularity',0],['⌭','Cylindricity',0],['⊥','Perpendicularity',1],['∥','Parallelism',1],['∠','Angularity',1],['⌖','Position',1],['◎','Concentricity',1],['↗','Circular runout',1],['⌓','Surface profile',2]];
-SY.forEach((s,i)=>$('#sym').add(new Option(s[0]+' '+s[1],i)));$('#sym').value=7;$('#dat').value='A B';
+const SY=[['⏤','Straightness',0],['⏥','Flatness',0],['○','Circularity',0],['⌭','Cylindricity',0],['⊥','Perpendicularity',1],['∥','Parallelism',1],['∠','Angularity',1],['⌖','Position',1],['◎','Concentricity',1],['↗','Circular runout',1],['⌓','Surface profile',2],['⌒','Line profile',2],['⌯','Symmetry',1],['⌰','Total runout',1]];
+[0,1,2,3,11,10,4,5,6,7,8,12,9,13].forEach(i=>$('#sym').add(new Option(SY[i][0]+' '+SY[i][1],i)));$('#sym').value=7;$('#dat').value='A B';
 function frame(){const[c,,need]=SY[$('#sym').value],D=$('#dat').value.toUpperCase().match(/[A-Z]/g)||[],t=+$('#tol').value;
 const use=need?D.slice(0,3):[];let w=[];if(!(t>0))w.push(L=='en'?'Tolerance must be above 0.':'Tolerance 0-க்கு மேல் இருக்க வேண்டும்.');
 if(need==1&&!D.length)w.push(L=='en'?'This control needs a datum.':'இதற்கு datum தேவை.');if(!need&&D.length)w.push(L=='en'?'Form controls take no datum, so it is left out.':'Form tolerance-க்கு datum கிடையாது; அது சேர்க்கப்படவில்லை.');
-$('#warn').textContent=w.join(' ');const cells=[c,($('#dia').checked?'Ø':'')+$('#tol').value+($('#mmc').checked?' Ⓜ':''),...use];let x=5;
-$('#fr').innerHTML=cells.map((v,i)=>{const n=i==1?110:45,r=`<rect x="${x}" y="10" width="${n}" height="40" fill="none" stroke="black" stroke-width="2"/><text x="${x+n/2}" y="37" font-size="20" text-anchor="middle">${v}</text>`;x+=n;return r}).join('')}
+if([8,12].includes(+$('#sym').value))w.push(L=='en'?'Removed in ASME Y14.5-2018; still used in ISO.':'ASME Y14.5-2018-ல் நீக்கப்பட்டது; ISO-வில் உள்ளது.');
+const k=+$('#sym').value;if($('#mmc').value&&[2,3,8,9,10,11,12,13].includes(k))w.push(L=='en'?'Ⓜ / Ⓛ does not apply to this control.':'இந்த control-க்கு Ⓜ / Ⓛ பொருந்தாது.');
+if($('#mod').value=='Ⓟ'&&![4,5,6,7].includes(k))w.push(L=='en'?'Ⓟ is for position and orientation.':'Ⓟ position, orientation-க்கு மட்டும்.');
+$('#warn').textContent=w.join(' ');const cells=[c,($('#dia').checked?'Ø':'')+$('#tol').value+($('#mmc').value?' '+$('#mmc').value:'')+($('#mod').value?' '+$('#mod').value:''),...use];let x=5;
+$('#fr').innerHTML=cells.map((v,i)=>{const n=i==1?140:45,r=`<rect x="${x}" y="10" width="${n}" height="40" fill="none" stroke="black" stroke-width="2"/><text x="${x+n/2}" y="37" font-size="20" text-anchor="middle">${v}</text>`;x+=n;return r}).join('')}
 function sketch(temp){if(!temp)store('mechai-shapes',shapes);let h='';for(let i=0;i<=200;i+=10)h+=`<path d="M${i} 0V200M0 ${i}H200" stroke="#dde6ee" stroke-width=".4"/>`;
 for(const[x,y]of pts)h+=`<circle cx="${x}" cy="${y}" r="1.5"/>`;
 for(const s of temp?[...shapes,temp]:shapes){const[m,a,b,c,d]=s,r=Math.hypot(c-a,d-b);
@@ -85,8 +88,8 @@ $('#lang').onclick=()=>{L=L=='en'?'ta':'en';lang()};
 $('#fit').oninput=fit;$('#gdt').oninput=e=>{if(e.target.id=='saved')return;frame();store('mechai-now',get())};
 function load(k){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
-const F=['sym','dia','tol','mmc','dat'],prop=k=>k=='dia'||k=='mmc'?'checked':'value';
-const get=()=>F.map(k=>$('#'+k)[prop(k)]),put=a=>F.forEach((k,i)=>$('#'+k)[prop(k)]=a[i]);
+const F=['sym','dia','tol','mmc','dat','mod'],prop=k=>k=='dia'?'checked':'value';
+const get=()=>F.map(k=>$('#'+k)[prop(k)]),put=a=>F.forEach((k,i)=>$('#'+k)[prop(k)]=k=='mmc'&&typeof a[i]=='boolean'?(a[i]?'Ⓜ':''):a[i]??'');
 let saved=load('mechai-frames');
 function list(){const o=$('#saved');o.length=0;o.add(new Option((L=='en'?'Saved frames':'சேமித்தவை')+' ('+saved.length+')',''));
 saved.forEach((a,i)=>o.add(new Option([SY[a[0]][1],(a[1]?'Ø':'')+a[2],a[4]].join(' '),i)))}
@@ -94,7 +97,7 @@ const failed=()=>$('#warn').textContent=L=='en'?'This browser could not save.':'
 $('#save').onclick=()=>{saved.push(get());const ok=store('mechai-frames',saved);list();$('#saved').value=saved.length-1;if(!ok)failed()};
 $('#saved').onchange=()=>{const a=saved[$('#saved').value];if(a){put(a);frame();store('mechai-now',a)}};
 $('#del').onclick=()=>{const v=$('#saved').value;if(v==='')return;saved.splice(+v,1);const ok=store('mechai-frames',saved);list();if(!ok)failed()};
-shapes=load('mechai-shapes');const now=load('mechai-now');if(now.length==5)put(now);
+shapes=load('mechai-shapes');const now=load('mechai-now');if(now.length>=5)put(now);
 function dxf(list){const o=['0','SECTION','2','ENTITIES'],add=(...a)=>o.push(...a.map(String)),n=v=>+v.toFixed(4),Y=y=>200-y;
 for(const[m,a,b,c,d,e,f]of list){
 if(m=='line')add(0,'LINE',8,0,10,a,20,Y(b),11,c,21,Y(d));
