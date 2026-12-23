@@ -30,7 +30,7 @@ svg{border-radius:6px}
 @media print{.h{display:none}body{background:#fff}section{padding:0}}
 </style></head><body><main>
 <header><h1>MechAI Studio</h1><button id="lang">தமிழ்</button></header>
-<nav><button data-t="home" data-en="My projects" data-ta="என் திட்டங்கள்"></button><button data-t="fit" data-en="Limits and fits" data-ta="வரம்பும் பொருத்தமும்"></button><button data-t="gdt" data-en="GD&amp;T frame" data-ta="GD&amp;T கட்டம்"></button><button data-t="sk" data-en="2D sketch" data-ta="2D வரைபடம்"></button><button data-t="d3" data-en="3D solid" data-ta="3D திட வடிவம்"></button><button data-t="mech" data-en="Mechanism" data-ta="இயங்கும் அமைப்பு"></button><button data-t="mfg" data-en="Machining" data-ta="இயந்திரக் கணக்கு"></button></nav>
+<nav><button data-t="home" data-en="My projects" data-ta="என் திட்டங்கள்"></button><button data-t="fit" data-en="Limits and fits" data-ta="வரம்பும் பொருத்தமும்"></button><button data-t="gdt" data-en="GD&amp;T frame" data-ta="GD&amp;T கட்டம்"></button><button data-t="sk" data-en="2D sketch" data-ta="2D வரைபடம்"></button><button data-t="d3" data-en="3D solid" data-ta="3D திட வடிவம்"></button><button data-t="mech" data-en="Mechanism" data-ta="இயங்கும் அமைப்பு"></button><button data-t="mfg" data-en="Machining" data-ta="இயந்திரக் கணக்கு"></button><button data-t="qc" data-en="Quality (Cp/Cpk, OEE)" data-ta="தரம் (Cp/Cpk, OEE)"></button></nav>
 <section id="home" hidden><div class="row"><input id="pname" aria-label="Project name" placeholder="Project name"><button id="psave" data-en="Save sketch as project" data-ta="திட்டமாகச் சேமி"></button></div><div class="row" style="margin-top:8px"><select id="plist" aria-label="Projects"></select><button id="popen" data-en="Open" data-ta="திற"></button><button id="pdel" data-en="Delete" data-ta="அழி"></button><button id="pnew" data-en="New blank sketch" data-ta="புதிய வரைபடம்"></button></div><p id="pmsg" role="status"></p></section>
 <section id="fit" hidden><div class="row"><label><span data-en="Size (mm)" data-ta="அளவு (mm)"></span> <input id="size" type="number" value="25" step="any"></label><select id="ft" aria-label="Fit"></select></div><div id="fo" aria-live="polite"></div></section>
 <section id="gdt" hidden><div class="row"><select id="sym" aria-label="Characteristic"></select><label><input id="dia" type="checkbox"> Ø</label><input id="tol" type="number" value="0.05" step="0.01" aria-label="Tolerance"><select id="mmc" aria-label="Material condition"><option value="">RFS</option><option value="Ⓜ">Ⓜ MMC</option><option value="Ⓛ">Ⓛ LMC</option></select><select id="mod" aria-label="Modifier"><option value="">—</option><option value="Ⓟ">Ⓟ Projected</option><option value="Ⓕ">Ⓕ Free state</option><option value="Ⓣ">Ⓣ Tangent plane</option></select><input id="dat" placeholder="A B C" size="7" aria-label="Datums"></div><p id="warn" role="status"></p><div class="row"><button id="save" data-en="Save frame" data-ta="கட்டத்தைச் சேமி"></button><select id="saved" aria-label="Saved frames"></select><button id="del" data-en="Delete" data-ta="அழி"></button></div><svg id="fr" viewBox="0 0 360 60"></svg><button class="png" data-s="fr" data-en="Make PNG" data-ta="PNG உருவாக்கு"></button></section>
@@ -38,6 +38,7 @@ svg{border-radius:6px}
 <section id="d3" hidden><div class="row"><label><span data-en="Thickness (mm)" data-ta="தடிமன் (mm)"></span> <input id="depth" type="number" value="20" step="any"></label><button id="spin" data-en="Spin / Stop" data-ta="சுழற்று / நிறுத்து"></button></div><canvas id="cv" width="600" height="600" style="width:100%;touch-action:none;background:#fff;border-radius:6px;margin-top:10px"></canvas><p id="vol" role="status"></p><button id="stl" class="png" data-en="Save STL" data-ta="STL சேமி"></button></section>
 <section id="mech" hidden><div class="row"><select id="kind" aria-label="Mechanism"><option value="gear">Gear pair</option><option value="piston">Piston (slider-crank)</option></select><button id="run" data-en="Start / Stop" data-ta="ஓட்டு / நிறுத்து"></button></div><div class="row" style="margin-top:8px"><label>Z1 / r <input id="p1" type="number" value="20"></label><label>Z2 / L <input id="p2" type="number" value="40"></label><label>rpm <input id="rpm" type="number" value="100"></label></div><canvas id="mc" width="600" height="400" style="width:100%;background:#fff;border-radius:6px;margin-top:10px"></canvas><p id="minfo" role="status"></p></section>
 <section id="mfg" hidden><div class="row"><label>Vc (m/min) <input id="vc" type="number" step="any" value="30"></label><label>Ø D (mm) <input id="md" type="number" step="any" value="10"></label><label>Feed/tooth or rev (mm) <input id="mf" type="number" step="any" value="0.1"></label><label>Teeth z <input id="mz" type="number" step="any" value="1"></label><label>Cut length (mm) <input id="ml" type="number" step="any" value="50"></label><label>Thread pitch (mm) <input id="mp" type="number" step="any" value="1.5"></label></div><p id="mres" role="status" style="white-space:pre-line;font-weight:600"></p></section>
+<section id="qc" hidden><h2>Cp / Cpk, Pp / Ppk</h2><div class="row"><label><span data-en="LSL" data-ta="LSL"></span> <input id="lsl" type="number" step="any" inputmode="decimal"></label><label><span data-en="USL" data-ta="USL"></span> <input id="usl" type="number" step="any" inputmode="decimal"></label><label><span data-en="Subgroup size (1-10)" data-ta="குழு அளவு (1-10)"></span> <input id="sg" type="number" min="1" max="10" value="1"></label></div><p><span data-en="Readings in production order (space, comma or new line)" data-ta="அளவீடுகள், உற்பத்தி வரிசையில் (இடைவெளி, கமா அல்லது புதிய வரி)"></span></p><textarea id="data" rows="5" aria-label="Readings" style="width:100%;box-sizing:border-box;font:inherit"></textarea><p id="cres" role="status" style="white-space:pre-line;font-weight:600"></p><h2>OEE</h2><div class="row"><label><span data-en="Planned production time (min)" data-ta="திட்டமிட்ட உற்பத்தி நேரம் (நிமி)"></span> <input id="op" type="number" step="any" inputmode="decimal"></label><label><span data-en="Downtime (min)" data-ta="நிறுத்த நேரம் (நிமி)"></span> <input id="od" type="number" step="any" inputmode="decimal"></label><label><span data-en="Ideal cycle time (s/part)" data-ta="சிறந்த சுழற்சி நேரம் (வி/பாகம்)"></span> <input id="oc" type="number" step="any" inputmode="decimal"></label><label><span data-en="Total parts" data-ta="மொத்த பாகங்கள்"></span> <input id="ot" type="number" step="any" inputmode="decimal"></label><label><span data-en="Rejected parts" data-ta="நிராகரித்தவை"></span> <input id="orj" type="number" step="any" inputmode="decimal"></label></div><p id="ores" role="status" style="white-space:pre-line;font-weight:600"></p></section>
 <div id="out"></div></main>
 <script>
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
@@ -109,7 +110,7 @@ $$('[data-t]').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $$('.png').forEach(b=>b.onclick=()=>{const s=$('#'+b.dataset.s),v=s.viewBox.baseVal,k=1200/v.width,c=document.createElement('canvas'),g=c.getContext('2d'),im=new Image;c.width=1200;c.height=v.height*k;
 im.onload=()=>{g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);$('#out').innerHTML='<p>'+(L=='en'?'Long-press the image to save it.':'படத்தை அழுத்திப் பிடித்து சேமிக்கவும்.')+'</p><img alt="PNG" src="'+c.toDataURL()+'">'};
 im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.x} ${v.y} ${v.width} ${v.height}" width="1200" height="${v.height*k}">${s.innerHTML.replace(/<circle class="h"[^>]*><\/circle>/g,'')}</svg>`)});
-function lang(){$$('[data-en]').forEach(e=>e.textContent=e.dataset[L]);$('#lang').textContent=L=='en'?'தமிழ்':'English';fit();frame();list();dims();plist();mfg();if(!$('#d3').hidden)draw3();$('#pmsg').textContent=''}
+function lang(){$$('[data-en]').forEach(e=>e.textContent=e.dataset[L]);$('#lang').textContent=L=='en'?'தமிழ்':'English';fit();frame();list();dims();plist();mfg();qc();if(!$('#d3').hidden)draw3();$('#pmsg').textContent=''}
 $('#lang').onclick=()=>{L=L=='en'?'ta':'en';lang()};
 $('#fit').oninput=fit;$('#gdt').oninput=e=>{if(e.target.id=='saved')return;frame();store('mechai-now',get())};
 function load(k){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}}
@@ -211,6 +212,39 @@ function mfg(){const[v,d,f,z,l,p]=['vc','md','mf','mz','ml','mp'].map(k=>+$('#'+
 if(!(v>0&&d>0&&f>0&&z>0&&l>0)){o.textContent=L=='en'?'Enter values above 0.':'0-க்கு மேல் மதிப்புகள் கொடுக்கவும்.';return}
 const N=1000*v/(Math.PI*d),F=f*z*N;o.textContent=`RPM = 1000·Vc / (π·D) = ${N.toFixed(0)}\nFeed = f·z·N = ${F.toFixed(1)} mm/min\nTime = L / Feed = ${(l/F*60).toFixed(1)} s`+(p>0&&p<d?`\nTap drill (M${d}×${p}) ≈ D − P = ${(d-p).toFixed(2)} mm`:'')}
 $('#mfg').oninput=mfg;mfg();
+// QC-START
+function capability(x,lsl,usl,n){
+ if(!(Number.isInteger(n)&&n>=1&&n<=10))return{err:'sg'};
+ if(x.some(v=>!isFinite(v)))return{err:'num'};
+ if(x.length<2||x.length%n||(n>1&&x.length<2*n))return{err:'count'};
+ if(lsl===null&&usl===null||lsl!==null&&usl!==null&&usl<=lsl)return{err:'spec'};
+ const d2=[1.128,1.128,1.693,2.059,2.326,2.534,2.704,2.847,2.970,3.078][n-1],r=[];
+ if(n==1)for(let i=1;i<x.length;i++)r.push(Math.abs(x[i]-x[i-1]));
+ else for(let i=0;i<x.length;i+=n){const g=x.slice(i,i+n);r.push(Math.max(...g)-Math.min(...g))}
+ const m=x.reduce((a,b)=>a+b,0)/x.length,sw=r.reduce((a,b)=>a+b,0)/r.length/d2,so=Math.sqrt(x.reduce((a,v)=>a+(v-m)**2,0)/(x.length-1));
+ if(!(sw>1e-12&&so>1e-12))return{err:'zero'};
+ const idx=s=>({c:lsl!==null&&usl!==null?(usl-lsl)/(6*s):null,k:Math.min(usl===null?Infinity:(usl-m)/(3*s),lsl===null?Infinity:(m-lsl)/(3*s))});
+ return{N:x.length,m,sw,so,w:idx(sw),o:idx(so)};
+}
+function oeeCalc(p,d,c,t,r){
+ if(!(p>0&&d>=0&&d<p&&c>0&&t>0&&r>=0&&r<=t&&Number.isInteger(t)&&Number.isInteger(r)))return{err:'in'};
+ const run=p-d,A=run/p,P=c*t/60/run,Q=(t-r)/t;
+ if(P>1+1e-9)return{err:'perf',P};
+ return{A,P,Q,O:A*P*Q};
+}
+// QC-END
+const val=k=>$('#'+k).value.trim()===''?null:+$('#'+k).value;
+function qc(){
+ const T=(e,t)=>L=='en'?e:t,x=$('#data').value.split(/[\s,;]+/).filter(Boolean).map(Number),o=$('#cres');
+ const E={sg:T('Subgroup size must be a whole number from 1 to 10.','குழு அளவு 1 முதல் 10 வரை முழு எண்ணாக இருக்க வேண்டும்.'),num:T('A reading is not a number.','ஒரு அளவீடு எண் அல்ல.'),count:T('Enter at least 2 readings, or at least 2 complete subgroups.','குறைந்தது 2 அளவீடுகள் அல்லது 2 முழு குழுக்கள் தேவை.'),spec:T('Enter LSL and/or USL (USL above LSL).','LSL / USL கொடுக்கவும் (USL > LSL).'),zero:T('No variation in the data; cannot calculate.','தரவில் மாறுபாடு இல்லை; கணக்கிட முடியாது.')};
+ if(!x.length)o.textContent='';else{const c=capability(x,val('lsl'),val('usl'),val('sg'));
+  const f=v=>v===null?'—':v.toFixed(2);
+  o.textContent=c.err?E[c.err]:`n = ${c.N}, ${T('Mean','சராசரி')} = ${c.m.toFixed(4)}\nσ within = ${c.sw.toFixed(4)}, σ overall = ${c.so.toFixed(4)}\nCp = ${f(c.w.c)}, Cpk = ${f(c.w.k)}\nPp = ${f(c.o.c)}, Ppk = ${f(c.o.k)}`+(c.N<30?'\n'+T('Fewer than 30 readings: preliminary only.','30-க்குக் குறைவான அளவீடுகள்: ஆரம்ப மதிப்பீடு மட்டுமே.'):'')+'\n'+T('Valid only for a stable, roughly normal process (not checked here).','நிலையான, ஏறத்தாழ normal process-க்கு மட்டுமே பொருந்தும் (இங்கு சோதிக்கப்படவில்லை).')}
+ const a=['op','od','oc','ot','orj'].map(val),q=$('#ores');
+ if(a.includes(null))q.textContent=T('Fill all five OEE fields.','OEE-க்கு ஐந்து மதிப்புகளையும் கொடுக்கவும்.');else{const r=oeeCalc(...a),p=v=>(v*100).toFixed(1)+'%';
+  q.textContent=r.err=='perf'?T('Performance is '+p(r.P)+', above 100%. Check cycle time, count and downtime.','Performance '+p(r.P)+' (100%-க்கு மேல்). Cycle time, எண்ணிக்கை, downtime சரிபார்க்கவும்.'):r.err?T('Check the values: downtime below planned time, rejects not above total.','மதிப்புகளைச் சரிபார்க்கவும்.'):`Availability = ${p(r.A)}\nPerformance = ${p(r.P)}\nQuality = ${p(r.Q)}\nOEE = ${p(r.O)}`}
+}
+$('#qc').oninput=qc;
 lang();sketch();tab('home');press('[data-m]','m',mode);
 if('serviceWorker'in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js');
 </script></body></html>
