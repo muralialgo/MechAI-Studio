@@ -20,7 +20,7 @@ svg{width:100%;background:#fff;color:#000;border:1px solid var(--line);margin-to
 body{background-image:linear-gradient(color-mix(in srgb,var(--line) 25%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 25%,transparent) 1px,transparent 1px);background-size:24px 24px}
 header{background:var(--blue);color:var(--on);padding:14px;border:3px double var(--on);border-radius:10px}
 h1{font-size:1.55rem;letter-spacing:.01em}header button{background:transparent;color:var(--on);border-color:var(--on);border-radius:20px}
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}nav button{min-height:56px;border-radius:10px;font-weight:600;line-height:1.25}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}nav button{min-height:56px;border-radius:10px;font-weight:600;line-height:1.25}
 section{border-width:1px;border-radius:12px;padding:16px}button,select,input:not([type=checkbox]){min-height:44px;border-radius:8px}
 input[type=checkbox]{width:20px;height:20px;vertical-align:middle}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .png{background:var(--blue);color:var(--on);width:100%;margin-top:12px;font-weight:600}
@@ -30,10 +30,11 @@ svg{border-radius:6px}
 @media print{body{background:#fff}section{padding:0}}
 </style></head><body><main>
 <header><h1>MechAI Studio</h1><button id="lang">தமிழ்</button></header>
-<nav><button data-t="fit" data-en="Limits and fits" data-ta="வரம்பும் பொருத்தமும்"></button><button data-t="gdt" data-en="GD&amp;T frame" data-ta="GD&amp;T கட்டம்"></button><button data-t="sk" data-en="2D sketch" data-ta="2D வரைபடம்"></button></nav>
-<section id="fit"><div class="row"><label><span data-en="Size (mm)" data-ta="அளவு (mm)"></span> <input id="size" type="number" value="25" step="any"></label><select id="ft" aria-label="Fit"></select></div><div id="fo" aria-live="polite"></div></section>
+<nav><button data-t="home" data-en="My projects" data-ta="என் திட்டங்கள்"></button><button data-t="fit" data-en="Limits and fits" data-ta="வரம்பும் பொருத்தமும்"></button><button data-t="gdt" data-en="GD&amp;T frame" data-ta="GD&amp;T கட்டம்"></button><button data-t="sk" data-en="2D sketch" data-ta="2D வரைபடம்"></button></nav>
+<section id="home" hidden><div class="row"><input id="pname" aria-label="Project name" placeholder="Project name"><button id="psave" data-en="Save sketch as project" data-ta="திட்டமாகச் சேமி"></button></div><div class="row" style="margin-top:8px"><select id="plist" aria-label="Projects"></select><button id="popen" data-en="Open" data-ta="திற"></button><button id="pdel" data-en="Delete" data-ta="அழி"></button><button id="pnew" data-en="New blank sketch" data-ta="புதிய வரைபடம்"></button></div><p id="pmsg" role="status"></p></section>
+<section id="fit" hidden><div class="row"><label><span data-en="Size (mm)" data-ta="அளவு (mm)"></span> <input id="size" type="number" value="25" step="any"></label><select id="ft" aria-label="Fit"></select></div><div id="fo" aria-live="polite"></div></section>
 <section id="gdt" hidden><div class="row"><select id="sym" aria-label="Characteristic"></select><label><input id="dia" type="checkbox"> Ø</label><input id="tol" type="number" value="0.05" step="0.01" aria-label="Tolerance"><select id="mmc" aria-label="Material condition"><option value="">RFS</option><option value="Ⓜ">Ⓜ MMC</option><option value="Ⓛ">Ⓛ LMC</option></select><select id="mod" aria-label="Modifier"><option value="">—</option><option value="Ⓟ">Ⓟ Projected</option><option value="Ⓕ">Ⓕ Free state</option><option value="Ⓣ">Ⓣ Tangent plane</option></select><input id="dat" placeholder="A B C" size="7" aria-label="Datums"></div><p id="warn" role="status"></p><div class="row"><button id="save" data-en="Save frame" data-ta="கட்டத்தைச் சேமி"></button><select id="saved" aria-label="Saved frames"></select><button id="del" data-en="Delete" data-ta="அழி"></button></div><svg id="fr" viewBox="0 0 360 60"></svg><button class="png" data-s="fr" data-en="Make PNG" data-ta="PNG உருவாக்கு"></button></section>
-<section id="sk" hidden><div class="row"><button data-m="line" data-en="Line" data-ta="கோடு"></button><button data-m="circle" data-en="Circle" data-ta="வட்டம்"></button><button data-m="arc" data-en="Arc" data-ta="வில்"></button><button id="undo" data-en="Undo" data-ta="நீக்கு"></button></div><p data-en="Line and circle: drag. Arc: tap start, end, then a point on the curve." data-ta="கோடு, வட்டம்: இழுக்கவும். வில்: தொடக்கம், முடிவு, வளைவின் ஒரு புள்ளி என தட்டவும்."></p><button id="dxf" class="png" data-en="Save DXF" data-ta="DXF சேமி"></button><svg id="pad" viewBox="0 0 200 200" style="touch-action:none"></svg><div id="dims"></div><button class="png" data-s="pad" data-en="Make PNG" data-ta="PNG உருவாக்கு"></button></section>
+<section id="sk" hidden><div class="row"><button data-m="line" data-en="Line" data-ta="கோடு"></button><button data-m="rect" data-en="Rectangle" data-ta="செவ்வகம்"></button><button data-m="circle" data-en="Circle" data-ta="வட்டம்"></button><button data-m="arc" data-en="Arc" data-ta="வில்"></button><button id="undo" data-en="Undo" data-ta="நீக்கு"></button></div><p data-en="Line, rectangle, circle: drag. Arc: tap start, end, then a point on the curve." data-ta="கோடு, செவ்வகம், வட்டம்: இழுக்கவும். வில்: தொடக்கம், முடிவு, வளைவின் ஒரு புள்ளி என தட்டவும்."></p><button id="dxf" class="png" data-en="Save DXF" data-ta="DXF சேமி"></button><svg id="pad" viewBox="0 0 200 200" style="touch-action:none"></svg><div id="dims"></div><button class="png" data-s="pad" data-en="Make PNG" data-ta="PNG உருவாக்கு"></button></section>
 <div id="out"></div></main>
 <script>
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
@@ -63,6 +64,7 @@ $('#fr').innerHTML=cells.map((v,i)=>{const n=i==1?140:45,r=`<rect x="${x}" y="10
 function sketch(temp){if(!temp){store('mechai-shapes',shapes);dims()}let h='';for(let i=0;i<=200;i+=10)h+=`<path d="M${i} 0V200M0 ${i}H200" stroke="#dde6ee" stroke-width=".4"/>`;
 for(const[x,y]of pts)h+=`<circle cx="${x}" cy="${y}" r="1.5"/>`;
 for(const s of temp?[...shapes,temp]:shapes){const[m,a,b,c,d]=s,r=Math.hypot(c-a,d-b);
+if(m=='rect'){h+=`<rect x="${Math.min(a,c)}" y="${Math.min(b,d)}" width="${Math.abs(c-a)}" height="${Math.abs(d-b)}" fill="none" stroke="#000"/><text x="${(a+c)/2}" y="${Math.min(b,d)-2}" font-size="6" text-anchor="middle">${Math.abs(c-a).toFixed(1)}</text><text x="${Math.max(a,c)+2}" y="${(b+d)/2}" font-size="6">${Math.abs(d-b).toFixed(1)}</text>`;continue}
 if(m=='arc'){h+=arc(...s.slice(1));continue}
 h+=m=='line'?`<path d="M${a} ${b}L${c} ${d}" stroke="#000"/><text x="${(a+c)/2+2}" y="${(b+d)/2-2}" font-size="6">${r.toFixed(1)}</text>`:`<circle cx="${a}" cy="${b}" r="${r}" fill="none" stroke="#000"/><text x="${a}" y="${b-2}" font-size="6" text-anchor="middle">Ø${(2*r).toFixed(1)}</text>`}$('#pad').innerHTML=h}
 function arc(a,b,c,d,e,f){const D=2*(a*(d-f)+c*(f-b)+e*(b-d));if(!D)return'';
@@ -73,7 +75,7 @@ const P=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('#pad').
 $('#pad').onpointerdown=e=>{if(mode=='arc'){const q=P(e);if(pts.some(p=>p+''==q+''))return;pts.push(q);
 if(pts.length==3){const s=['arc',...pts.flat()];if(arc(...s.slice(1)))shapes.push(s);pts=[]}sketch();return}start=P(e);$('#pad').setPointerCapture(e.pointerId)};
 $('#pad').onpointermove=e=>{if(start)sketch([mode,...start,...P(e)])};
-$('#pad').onpointerup=e=>{if(!start)return;const q=P(e);if(q+''!=start+'')shapes.push([mode,...start,...q]);start=null;sketch()};
+$('#pad').onpointerup=e=>{if(!start)return;const q=P(e);if(mode=='rect'?q[0]!=start[0]&&q[1]!=start[1]:q+''!=start+'')shapes.push([mode,...start,...q]);start=null;sketch()};
 $('#pad').onpointercancel=()=>{start=null;sketch()};
 $('#undo').onclick=()=>{if(pts.length)pts.pop();else shapes.pop();sketch()};
 function press(a,k,v){$$(a).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]==v))}
@@ -83,7 +85,7 @@ $$('[data-t]').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $$('.png').forEach(b=>b.onclick=()=>{const s=$('#'+b.dataset.s),v=s.viewBox.baseVal,k=1200/v.width,c=document.createElement('canvas'),g=c.getContext('2d'),im=new Image;c.width=1200;c.height=v.height*k;
 im.onload=()=>{g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);$('#out').innerHTML='<p>'+(L=='en'?'Long-press the image to save it.':'படத்தை அழுத்திப் பிடித்து சேமிக்கவும்.')+'</p><img alt="PNG" src="'+c.toDataURL()+'">'};
 im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${v.width} ${v.height}" width="1200" height="${v.height*k}">${s.innerHTML}</svg>`)});
-function lang(){$$('[data-en]').forEach(e=>e.textContent=e.dataset[L]);$('#lang').textContent=L=='en'?'தமிழ்':'English';fit();frame();list();dims()}
+function lang(){$$('[data-en]').forEach(e=>e.textContent=e.dataset[L]);$('#lang').textContent=L=='en'?'தமிழ்':'English';fit();frame();list();dims();plist();$('#pmsg').textContent=''}
 $('#lang').onclick=()=>{L=L=='en'?'ta':'en';lang()};
 $('#fit').oninput=fit;$('#gdt').oninput=e=>{if(e.target.id=='saved')return;frame();store('mechai-now',get())};
 function load(k){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}}
@@ -100,7 +102,8 @@ $('#del').onclick=()=>{const v=$('#saved').value;if(v==='')return;saved.splice(+
 shapes=load('mechai-shapes');const now=load('mechai-now');if(now.length>=5)put(now);
 function dxf(list){const o=['0','SECTION','2','ENTITIES'],add=(...a)=>o.push(...a.map(String)),n=v=>+v.toFixed(4),Y=y=>200-y;
 for(const[m,a,b,c,d,e,f]of list){
-if(m=='line')add(0,'LINE',8,0,10,a,20,Y(b),11,c,21,Y(d));
+if(m=='rect')for(const[p,q,u,v]of[[a,b,c,b],[c,b,c,d],[c,d,a,d],[a,d,a,b]])add(0,'LINE',8,0,10,p,20,Y(q),11,u,21,Y(v));
+else if(m=='line')add(0,'LINE',8,0,10,a,20,Y(b),11,c,21,Y(d));
 else if(m=='circle')add(0,'CIRCLE',8,0,10,a,20,Y(b),40,n(Math.hypot(c-a,d-b)));
 else{const D=2*(a*(d-f)+c*(f-b)+e*(b-d));if(!D)continue;const A=a*a+b*b,B=c*c+d*d,C=e*e+f*f,x=(A*(d-f)+B*(f-b)+C*(b-d))/D,y=(A*(e-c)+B*(a-e)+C*(c-a))/D;
 const g=(p,q)=>(Math.atan2(y-q,p-x)*180/Math.PI+360)%360,s1=g(a,b),s2=g(c,d),rel=v=>(v-s1+360)%360,ccw=rel(g(e,f))<rel(s2);
@@ -114,10 +117,20 @@ say('DXF saved to Downloads (units: mm, without dimension text).','DXF Downloads
 function centre(a,b,c,d,e,f){const D=2*(a*(d-f)+c*(f-b)+e*(b-d)),A=a*a+b*b,B=c*c+d*d,C=e*e+f*f;return[(A*(d-f)+B*(f-b)+C*(b-d))/D,(A*(e-c)+B*(a-e)+C*(c-a))/D]}
 function measure([m,a,b,c,d,e,f]){if(m=='line')return Math.hypot(c-a,d-b);if(m=='circle')return 2*Math.hypot(c-a,d-b);const[x,y]=centre(a,b,c,d,e,f);return Math.hypot(a-x,b-y)}
 function resize(s,v){const k=v/measure(s),[m,a,b,c,d,e,f]=s;const[x,y]=m=='arc'?centre(a,b,c,d,e,f):[a,b];for(let i=1;i<s.length;i+=2){s[i]=x+(s[i]-x)*k;s[i+1]=y+(s[i+1]-y)*k}}
-function dims(){const box=$('#dims');box.innerHTML=shapes.map((s,i)=>{const n=s[0]=='line'?(L=='en'?'Line length':'கோடு நீளம்'):s[0]=='circle'?(L=='en'?'Circle Ø':'வட்டம் Ø'):(L=='en'?'Arc R':'வில் R');
+function dims(){const box=$('#dims');box.innerHTML=shapes.map((s,i)=>{if(s[0]=='rect')return[['w',L=='en'?'Width':'அகலம்',1],['h',L=='en'?'Height':'உயரம்',2]].map(([k,n,j])=>`<div class="row" style="margin-top:8px"><label>${i+1}. ${n} <input type="number" inputmode="decimal" step="any" data-i="${i}" data-k="${k}" value="${+Math.abs(s[j+2]-s[j]).toFixed(3)}"> mm</label></div>`).join('');const n=s[0]=='line'?(L=='en'?'Line length':'கோடு நீளம்'):s[0]=='circle'?(L=='en'?'Circle Ø':'வட்டம் Ø'):(L=='en'?'Arc R':'வில் R');
 return`<div class="row" style="margin-top:8px"><label>${i+1}. ${n} <input type="number" inputmode="decimal" step="any" data-i="${i}" value="${+measure(s).toFixed(3)}"> mm</label></div>`}).join('')}
 $('#dims').onchange=e=>{const s=shapes[e.target.dataset.i],v=+e.target.value,max=s[0]=='arc'?1000:200;
-if(v>0&&v<=max){resize(s,v);$('#out').textContent=''}else $('#out').textContent=(L=='en'?'Enter a value above 0, up to ':'0-க்கு மேல் இந்த அளவு வரை கொடுக்கவும்: ')+max+' mm';sketch()};
-lang();sketch();tab('fit');press('[data-m]','m',mode);
+if(v>0&&v<=max){const k=e.target.dataset.k;if(k){const j=k=='w'?1:2;s[j+2]=s[j]+(s[j+2]<s[j]?-v:v)}else resize(s,v);$('#out').textContent=''}else $('#out').textContent=(L=='en'?'Enter a value above 0, up to ':'0-க்கு மேல் இந்த அளவு வரை கொடுக்கவும்: ')+max+' mm';sketch()};
+let projects=load('mechai-projects'),sure=false;
+const msg=(en,ta)=>$('#pmsg').textContent=L=='en'?en:ta,copy=a=>JSON.parse(JSON.stringify(a)),noSave=()=>msg('Could not save in this browser.','இந்த browser-ல் சேமிக்க முடியவில்லை.');
+function plist(){const o=$('#plist');o.length=0;o.add(new Option((L=='en'?'Projects':'திட்டங்கள்')+' ('+projects.length+')',''));projects.forEach((p,i)=>o.add(new Option(p.n,i)))}
+function write(next){if(!store('mechai-projects',next)){noSave();return false}projects=next;plist();return true}
+$('#psave').onclick=()=>{const n=$('#pname').value.trim();if(!n)return msg('Enter a project name.','திட்டத்தின் பெயரை எழுதவும்.');if(!shapes.length)return msg('The sketch is empty.','வரைபடம் காலியாக உள்ளது.');
+const old=projects.some(p=>p.n==n);if(write([...projects.filter(p=>p.n!=n),{n,s:copy(shapes)}]))msg(old?'Updated: '+n:'Saved: '+n,(old?'புதுப்பிக்கப்பட்டது: ':'சேமிக்கப்பட்டது: ')+n)};
+$('#popen').onclick=()=>{const p=projects[$('#plist').value];if(!p)return msg('Choose a project.','ஒரு திட்டத்தைத் தேர்வு செய்யவும்.');shapes=copy(p.s);pts=[];$('#pname').value=p.n;sketch();tab('sk')};
+$('#pnew').onclick=()=>{shapes=[];pts=[];$('#pname').value='';sketch();tab('sk')};
+$('#plist').onchange=()=>{sure=false;msg('','')};
+$('#pdel').onclick=()=>{const v=$('#plist').value;if(v==='')return msg('Choose a project.','ஒரு திட்டத்தைத் தேர்வு செய்யவும்.');if(!sure){sure=true;return msg('Tap Delete again to confirm.','உறுதி செய்ய மீண்டும் அழி என்பதைத் தட்டவும்.')}sure=false;if(write(projects.filter((p,i)=>i!=v)))msg('Deleted.','அழிக்கப்பட்டது.')};
+lang();sketch();tab('home');press('[data-m]','m',mode);
 if('serviceWorker'in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js');
 </script></body></html>
